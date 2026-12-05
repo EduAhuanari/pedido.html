@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedido Multitec</title>
+<style>
+  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+  body { margin: 0; min-height: 100vh; padding: 24px 16px;
+    background: linear-gradient(160deg, #cfd3d9 0%, #f6f7f9 100%); color: #1f2329; }
+  .card { max-width: 480px; margin: 0 auto; background: #ffffff;
+    border: 1px solid #c9cdd4; border-top: 6px solid #2f343b; border-radius: 18px;
+    padding: 28px 22px; box-shadow: 0 12px 36px rgba(47,52,59,0.18); }
+  .logo { display: block; width: 70%; max-width: 260px; margin: 0 auto 20px; }
+  label { display: block; margin: 14px 0 6px; font-weight: bold; color: #3b4048; font-size: 14px; }
+  input, select { width: 100%; padding: 12px 14px; font-size: 16px; border-radius: 12px;
+    border: 1px solid #c4c8cf; background: #fff; outline: none; }
+  input:focus, select:focus { border-color: #2f343b; box-shadow: 0 0 0 3px rgba(47,52,59,0.18); }
+  button { width: 100%; margin-top: 24px; padding: 15px; font-size: 17px; font-weight: bold;
+    color: #fff; border: none; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(180deg, #434952, #2a2e34);
+    box-shadow: 0 6px 16px rgba(42,46,52,0.35); }
+  button:active { transform: scale(0.98); }
+  #bloqueAgencia { display: none; }
+  #verAgencias { display: block; margin: 0 0 10px; padding: 12px 14px; text-align: center;
+    font-weight: bold; font-size: 14px; color: #2f343b; text-decoration: none;
+    border: 2px solid #2f343b; border-radius: 12px; background: #eceef1; }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="logo" src="imagen/WhatsApp Image 2026-12-05 at 03.29.01.jpeg" alt="Multitec - Innovación sin límites">
+
+  <form id="formPedido">
+    <label for="nombre">Nombre completo</label>
+    <input id="nombre" type="text" required placeholder="Como figura en tu DNI">
+
+    <label for="dni">DNI</label>
+    <input id="dni" type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required placeholder="8 dígitos">
+
+    <label for="celular">Celular (WhatsApp)</label>
+    <input id="celular" type="tel" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" required placeholder="9 dígitos">
+
+    <label for="envio">Tipo de envío</label>
+    <select id="envio" required>
+      <option value="">Elige una opción</option>
+      <option>Shalom</option>
+      <option>Motorizado (Lima)</option>
+    </select>
+
+    <label for="ciudad">Ciudad o distrito</label>
+    <input id="ciudad" type="text" required placeholder="Escribe tu ciudad o distrito">
+
+    <div id="bloqueAgencia">
+      <label for="agencia">Agencia donde recogerás</label>
+      <a id="verAgencias" href="https://agencias.shalom.pe/" target="_blank" rel="noopener">¿No sabes la dirección de tu agencia? Búscala aquí (opcional)</a>
+      <input id="agencia" type="text" placeholder="Escribe aquí la dirección o nombre de tu agencia">
+    </div>
+
+    <label for="producto">Producto</label>
+    <input id="producto" type="text" required value="AirPods Pro 3">
+
+    <label for="cantidad">Cantidad</label>
+    <input id="cantidad" type="number" min="1" value="1" required>
+
+    <button type="submit">Enviar pedido por WhatsApp</button>
+  </form>
+</div>
+
+<script>
+  var NUMERO = "51946432309";
+  var envio = document.getElementById("envio");
+  var bloque = document.getElementById("bloqueAgencia");
+  var agencia = document.getElementById("agencia");
+
+  envio.addEventListener("change", function () {
+    var porAgencia = envio.value === "Shalom";
+    bloque.style.display = porAgencia ? "block" : "none";
+    agencia.required = porAgencia;
+  });
+
+  document.getElementById("formPedido").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var lineas = [
+      "Hola Multitec, quiero hacer un pedido.",
+      "Nombre: " + v("nombre"),
+      "DNI: " + v("dni"),
+      "Celular: " + v("celular"),
+      "Envío: " + envio.value,
+      "Ciudad: " + v("ciudad")
+    ];
+    if (agencia.required) { lineas.push("Agencia: " + v("agencia")); }
+    lineas.push("Producto: " + v("producto") + " x" + v("cantidad"));
+    var url = "https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(lineas.join("\n"));
+    window.open(url, "_blank");
+  });
+</script>
+</body>
+</html>
